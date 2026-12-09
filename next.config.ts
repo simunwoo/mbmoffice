@@ -18,6 +18,19 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "storep-phinf.pstatic.net" },
     ],
   },
+  // 최적화를 끄자 이미지를 브라우저가 직접(원본 주소로) 요청하게 됐는데, 네이버 이미지 CDN은
+  // 외부 사이트 Referer가 찍히면 403으로 막습니다(예전에 blog_naver.json 본문 이미지에도 같은
+  // 문제가 있어 referrerpolicy="no-referrer"를 붙였던 적이 있습니다 — scripts/repair-naver-image-referrer.ts).
+  // <Image> 수십 곳을 일일이 고치는 대신, same-origin 외 모든 요청에서 Referer를 아예 안 보내도록
+  // 사이트 전체에 적용합니다 — 네이버로 가는 이미지 요청도 포함됩니다.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "Referrer-Policy", value: "same-origin" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
